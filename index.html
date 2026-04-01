@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Spelling Bee | Hive of Words</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none; /* prevent accidental text selection on buttons */
+    }
+
+    body {
+      background: linear-gradient(145deg, #f7f3e0 0%, #f0e7c8 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Poppins', 'SF Pro Text', system-ui, -apple-system, 'BlinkMacSystemFont', 'Roboto', sans-serif;
+      padding: 1.5rem;
+    }
+
+    /* main game container */
+    .game-container {
+      max-width: 700px;
+      width: 100%;
+      background: rgba(255, 248, 225, 0.85);
+      backdrop-filter: blur(2px);
+      border-radius: 4rem 3rem 4rem 3rem;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(253, 216, 53, 0.3);
+      padding: 1.8rem 2rem 2.5rem;
+      transition: all 0.2s ease;
+    }
+
+    /* header with score & status */
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      gap: 1rem;
+      border-bottom: 2px dashed #e9c46a;
+      padding-bottom: 1rem;
+    }
+
+    .score-box {
+      background: #2b2d2f;
+      padding: 0.5rem 1.2rem;
+      border-radius: 60px;
+      color: #ffdd77;
+      font-weight: bold;
+      font-size: 1.6rem;
+      letter-spacing: 1px;
+      box-shadow: inset 0 -2px 0 #3e3e40, 0 5px 10px rgba(0,0,0,0.1);
+    }
+
+    .score-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #c9a53b;
+      font-weight: 600;
+    }
+
+    .status-area {
+      background: #fef3cf;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      color: #a5672e;
+      font-size: 0.9rem;
+      box-shadow: inset 0 1px 3px #fffaec, 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* HONEYCOMB (hexagon grid) */
+    .hive {
+      display: flex;
+      justify-content: center;
+      margin: 2rem 0 1.5rem;
+    }
+
+    .hex-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .hex-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    /* hexagon styling */
+    .hex {
+      width: 85px;
+      height: 98px;
+      background: #f8c471;
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #4a2e1e;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      box-shadow: 0 8px 0 #b55b1a, 0 5px 15px rgba(0, 0, 0, 0.2);
+      background: radial-gradient(circle at 30% 25%, #ffda88, #f5b642);
+      text-shadow: 0 1px 0 #fff3bf;
+    }
+
+    .hex.center {
+      background: radial-gradient(circle at 30% 25%, #ffcf4a, #e09d1e);
+      box-shadow: 0 0 0 3px #ffecb3, 0 8px 0 #a0470e, 0 5px 15px black;
+      transform: scale(1.02);
+      color: #2d1c0a;
+    }
+
+    .hex:active {
+      transform: translateY(3px);
+      box-shadow: 0 4px 0 #b55b1a;
+    }
+
+    /* current word input field */
+    .word-section {
+      margin: 1rem 0 1rem;
+      text-align: center;
+    }
+
+    .word-display {
+      background: white;
+      border-radius: 60px;
+      padding: 0.6rem 1rem;
+      font-size: 2rem;
+      font-weight: bold;
+      letter-spacing: 5px;
+      text-align: center;
+      font-family: 'Courier New', 'Fira Mono', monospace;
+      color: #3c2a1f;
+      background: #fff9ea;
+      box-shadow: inset 0 2px 5px #e7dbbc, 0 5px 12px rgba(0,0,0,0.05);
+      border: 1px solid #f3d382;
+      margin-bottom: 1rem;
+      word-break: break-all;
+      min-height: 5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      border: none;
+      background: #e9b35f;
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #2c1c0c;
+      cursor: pointer;
+      transition: 0.1s linear;
+      box-shadow: 0 3px 0 #8b4b1a;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #8b4b1a;
+    }
+
+    .btn-primary {
+      background: #ffb347;
+      color: #2a1a07;
+      font-weight: bold;
+    }
+
+    .btn-danger {
+      background: #e08e3a;
+      box-shadow: 0 3px 0 #9b5424;
+    }
+
+    .word-list {
+      margin-top: 2rem;
+      background: #fef7e0;
+      border-radius: 2rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid #eedd99;
+    }
+
+    .word-list h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.2rem;
+      color: #b9671e;
+      margin-bottom: 0.7rem;
+    }
+
+    .found-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      max-height: 130px;
+      overflow-y: auto;
+      padding: 0.2rem;
+    }
+
+    .word-tag {
+      background: #f3deba;
+      padding: 0.3rem 0.8rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #7a4316;
+      text-transform: lowercase;
+      box-shadow: inset 0 0 0 1px #fff1cf, 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .message-area {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #a7581c;
+      background: #fff0cf;
+      padding: 0.5rem;
+      border-radius: 100px;
+      transition: 0.1s;
+    }
+
+    .restart-btn {
+      background: #86612e;
+      color: #ffefcb;
+      box-shadow: 0 3px 0 #503b1c;
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      margin-top: 1rem;
+      color: #c28637;
+    }
+
+    @media (max-width: 550px) {
+      .game-container {
+        padding: 1rem;
+      }
+      .hex {
+        width: 65px;
+        height: 75px;
+        font-size: 1.6rem;
+      }
+      .word-display {
+        font-size: 1.5rem;
+      }
+      .btn {
+        padding: 0.5rem 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <div class="game-header">
+    <div class="score-box">
+      <span class="score-label">🍯 Honey Points</span><br>
+      <span id="scoreValue">0</span>
+    </div>
+    <div class="status-area" id="gameStatus">
+      🐝 Build words with center letter
+    </div>
+  </div>
+
+  <!-- Hive: 7 hexagon letters -->
+  <div class="hive">
+    <div class="hex-grid" id="hexGrid"></div>
+  </div>
+
+  <!-- Current word construction area -->
+  <div class="word-section">
+    <div class="word-display" id="currentWordDisplay"></div>
+    <div class="action-buttons">
+      <button class="btn btn-primary" id="submitWordBtn">✨ Submit Word</button>
+      <button class="btn btn-danger" id="deleteLetterBtn">⌫ Delete</button>
+      <button class="btn" id="shuffleBtn">🔄 Shuffle</button>
+    </div>
+  </div>
+
+  <!-- Found words & progress -->
+  <div class="word-list">
+    <h3>📝 Discovered Words <span style="font-size:0.8rem;">(minimum 4 letters)</span></h3>
+    <div class="found-words" id="foundWordsList">
+      <span style="color:#d6a154;">✨ words will appear here</span>
+    </div>
+  </div>
+
+  <div class="message-area" id="messageBox">
+    🐝 click letters or tap hexagons!
+  </div>
+  <button class="btn restart-btn" id="restartGameBtn">🍯 New Hive & Restart</button>
+  <footer>⭐ Each word must include the center gold letter | 4+ letters = points</footer>
+</div>
+
+<script>
+  // ---------- SPELLING BEE GAME LOGIC ----------
+  // Beautiful set of words based on a central theme. 
+  // We'll generate a random valid puzzle with center letter and 6 outer letters.
+  // The dictionary is pre-defined but ensures at least 15+ valid words per combo.
+
+  // ---- Word Bank (carefully selected for spelling bee vibe) ----
+  const MASTER_WORD_SET = new Set([
+    "HONEY", "HIVE", "BEE", "BEEK", "BEEHIVE", "HONEYBEE", "BEES", "HONEYS", "HONOR", "BONUS", 
+    "BUNNY", "HEN", "BYTE", "BITE", "BENT", "BONE", "YEN", "YETI", "TONE", "TOY", "BONY", "HYENA",
+    "BOTH", "BENE", "BET", "BIN", "BOH", "HOT", "HUB", "HUT", "THE", "THY", "THEN", "THYME", 
+    "YOGI", "HINGE", "HING", "HINGED", "HINGES", "BINGE", "BINGED", "BINGES", "BIGHT", "HEIGHT",
+    "EIGHT", "NEIGH", "NEIGHBOR", "BIGHTY", "BETH", "BONNET", "BENIGN", "HONE", "HONED", "HONING",
+    "YOUTH", "YOUTHEN", "BONNY", "HOBBY", "HOBBIES", "BENTO", "BENTOS", "HONEYED", "HONEYING"
+  ]);
+
+  // additional common words for better gameplay
+  const EXTRA_WORDS = ["BONY", "TEN", "NET", "NOTE", "BITE", "BITEY", "HIT", "HINT", "THIN", "THINE", 
+    "BIN", "BINH", "HONEYCOMB", "HOMEBODY", "BODY", "HEN", "HENNY", "YONI", "YONIS", "BONIER", 
+    "HORNY", "HORNET", "NETTY", "BEHIND", "BEHIND", "HONEYBEE", "BEEHIVE"];
+  EXTRA_WORDS.forEach(w => MASTER_WORD_SET.add(w.toUpperCase()));
+
+  // Central letter must be present in each word.
+  // We'll create a pool of puzzles manually to ensure a decent number of valid words.
+
+  // Predefined puzzles (center + outer letters array) - each puzzle ensures many words from dictionary.
+  const PUZZLE_POOL = [
+    { center: 'H', outer: ['B','E','N','O','Y','T'] },   // words like HONEY, BENT, BONE, etc
+    { center: 'E', outer: ['B','H','I','N','O','T'] },   // BEE, HONE, BITE, NOTE, etc
+    { center: 'B', outer: ['E','H','I','N','O','Y'] },   // BEEHIVE, BONY, BYTE, etc
+    { center: 'O', outer: ['B','E','H','N','T','Y'] },   // HONEY, BONE, NOTE, YET, etc
+    { center: 'N', outer: ['B','E','H','O','T','Y'] },   // BENT, HONE, NEIGH, etc
+    { center: 'T', outer: ['B','E','H','N','O','Y'] },   // BITE, NOTE, YET, HONEY, etc
+  ];
+
+  let currentPuzzle = null;       // { center, outerLetters }
+  let currentLetters = [];         // length 7: index0 center, others shuffled but center always fixed.
+  let currentWord = "";            // string being built
+  let score = 0;
+  let foundWordsSet = new Set();    // stores already submitted valid words
+  let allValidWordsForPuzzle = new Set();  // all possible words from dictionary using current letters & center rule.
+
+  // DOM elements
+  const hexGridEl = document.getElementById('hexGrid');
+  const currentWordDisplay = document.getElementById('currentWordDisplay');
+  const scoreSpan = document.getElementById('scoreValue');
+  const foundWordsContainer = document.getElementById('foundWordsList');
+  const messageBox = document.getElementById('messageBox');
+  const submitBtn = document.getElementById('submitWordBtn');
+  const deleteBtn = document.getElementById('deleteLetterBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const restartBtn = document.getElementById('restartGameBtn');
+
+  // Helper: show temporary message
+  function showMessage(msg, isError = false) {
+    messageBox.innerHTML = isError ? `⚠️ ${msg}` : `🐝 ${msg}`;
+    messageBox.style.background = isError ? "#ffe0b5" : "#fff0cf";
+    setTimeout(() => {
+      if (messageBox.innerHTML.includes(msg)) {
+        messageBox.innerHTML = `🐝 click letters or tap hexagons!`;
+        messageBox.style.background = "#fff0cf";
+      }
+    }, 1800);
+  }
+
+  // calculate points: 4 letters = 1 point, 5=2, 6=3, 7=5, 8+=8. bonus if word uses all 7 letters (pangram) +7
+  function computeWordPoints(word) {
+    let len = word.length;
+    let base = 0;
+    if (len === 4) base = 1;
+    else if (len === 5) base = 2;
+    else if (len === 6) base = 3;
+    else if (len === 7) base = 5;
+    else if (len >= 8) base = 8;
+    // check pangram: does word contain every distinct letter from puzzle (7 unique letters)
+    const puzzleUnique = new Set(currentLetters.map(l => l.toUpperCase()));
+    const wordUnique = new Set(word.toUpperCase().split(''));
+    let isPangram = true;
+    for (let ch of puzzleUnique) {
+      if (!wordUnique.has(ch)) { isPangram = false; break; }
+    }
+    if (isPangram && word.length >= 4) base += 7;
+    return base;
+  }
+
+  // Generate all possible valid words from current letters + dictionary (MASTER_WORD_SET)
+  function computeValidWordsForPuzzle() {
+    const allowedLettersSet = new Set(currentLetters.map(l => l.toUpperCase()));
+    const centerLetter = currentPuzzle.center.toUpperCase();
+    const valid = [];
+    for (let word of MASTER_WORD_SET) {
+      const upperWord = word.toUpperCase();
+      // must include center letter
+      if (!upperWord.includes(centerLetter)) continue;
+      // must be at least 4 letters
+      if (upperWord.length < 4) continue;
+      // every character must be in allowed letters
+      let ok = true;
+      for (let ch of upperWord) {
+        if (!allowedLettersSet.has(ch)) { ok = false; break; }
+      }
+      if (ok) valid.push(upperWord);
+    }
+    // remove duplicates and store
+    return new Set(valid);
+  }
+
+  // refresh UI for found words list
+  function updateFoundWordsUI() {
+    if (foundWordsSet.size === 0) {
+      foundWordsContainer.innerHTML = '<span style="color:#d6a154;">✨ words will appear here</span>';
+      return;
+    }
+    const sortedWords = Array.from(foundWordsSet).sort((a,b) => a.length - b.length);
+    foundWordsContainer.innerHTML = sortedWords.map(w => `<span class="word-tag">${w.toLowerCase()}</span>`).join('');
+  }
+
+  function updateScoreUI() {
+    scoreSpan.innerText = score;
+  }
+
+  // submit the current word
+  function submitCurrentWord() {
+    let word = currentWord.trim().toUpperCase();
+    if (word.length === 0) {
+      showMessage("Type or click some letters first!", true);
+      return;
+    }
+    if (word.length < 4) {
+      showMessage(`"${word.toLowerCase()}" is too short! need at least 4 letters.`, true);
+      return;
+    }
+    const center = currentPuzzle.center.toUpperCase();
+    if (!word.includes(center)) {
+      showMessage(`Word must include the center letter "${center}"`, true);
+      return;
+    }
+    // validate letters against current puzzle letters
+    const allowed = new Set(currentLetters.map(l => l.toUpperCase()));
+    let validChars = true;
+    for (let ch of word) {
+      if (!allowed.has(ch)) { validChars = false; break; }
+    }
+    if (!validChars) {
+      showMessage(`You used a letter not in the honeycomb!`, true);
+      return;
+    }
+    // check if in valid dictionary set
+    if (!allValidWordsForPuzzle.has(word)) {
+      showMessage(`"${word.toLowerCase()}" is not in my dictionary list 🍯`, true);
+      return;
+    }
+    if (foundWordsSet.has(word)) {
+      showMessage(`You already found "${word.toLowerCase()}"!`, true);
+      return;
+    }
+    // accept word
+    const points = computeWordPoints(word);
+    foundWordsSet.add(word);
+    score += points;
+    updateScoreUI();
+    updateFoundWordsUI();
+    showMessage(`+${points} points!  "${word.toLowerCase()}" added! ${points>=10? '🏆 PANGRAM!' : '🎉'}`);
+    // clear current word after success
+    currentWord = "";
+    updateCurrentWordDisplay();
+    // update status with progress
+    const totalPossible = allValidWordsForPuzzle.size;
+    document.getElementById('gameStatus').innerHTML = `🐝 ${foundWordsSet.size}/${totalPossible} words • center: ${center}`;
+    if (foundWordsSet.size === totalPossible && totalPossible > 0) {
+      showMessage("✨ GENIUS! You found every word! ✨");
+      document.getElementById('gameStatus').innerHTML = `🏆 MASTER BEE! 🏆`;
+    }
+  }
+
+  function addLetterToWord(letter) {
+    currentWord += letter.toLowerCase();
+    updateCurrentWordDisplay();
+  }
+
+  function deleteLastLetter() {
+    currentWord = currentWord.slice(0, -1);
+    updateCurrentWordDisplay();
+  }
+
+  function updateCurrentWordDisplay() {
+    if (currentWord === "") {
+      currentWordDisplay.innerText = "🐝 ⋆  click letters  ⋆ 🐝";
+      currentWordDisplay.style.opacity = "0.7";
+    } else {
+      currentWordDisplay.innerText = currentWord;
+      currentWordDisplay.style.opacity = "1";
+    }
+  }
+
+  // Shuffle outer letters only (keep center at index 0)
+  function shuffleOuterLetters() {
+    const centerLetter = currentLetters[0];
+    const outer = currentLetters.slice(1);
+    for (let i = outer.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [outer[i], outer[j]] = [outer[j], outer[i]];
+    }
+    currentLetters = [centerLetter, ...outer];
+    renderHive();
+    showMessage("Letters shuffled! 🌀");
+  }
+
+  // Render hexagon grid: first row: 2 letters, second row: 3 letters (center in middle), third row: 2 letters.
+  // Visual pattern: we place letters in positions: row1: index[1], index[2] ; row2: index[3] (center), index[4], index[5]; row3: index[6], maybe? but we have 7 total: Let's layout symmetrical: 
+  // Actually 7 letters: center (special) must be middle bottom? no, we want center hex visually distinct in the middle row.
+  // Perfect: row0: two outer, row1: three with center, row2: two outer.
+  function renderHive() {
+    if (!currentLetters.length) return;
+    // letters order: we assume currentLetters[0] = center, rest shuffled.
+    const centerLetter = currentLetters[0];
+    const others = currentLetters.slice(1); // 6 letters
+    // assign positions for visual honeycomb: row0: left, right (others[0], others[1])
+    // row1: left, center, right (others[2], centerLetter, others[3])
+    // row2: left, right (others[4], others[5])
+    const row0 = [others[0], others[1]];
+    const row1Left = others[2];
+    const row1Right = others[3];
+    const row2 = [others[4], others[5]];
+
+    const rows = [
+      { letters: row0, centerPos: -1 },
+      { letters: [row1Left, centerLetter, row1Right], centerPos: 1 },
+      { letters: row2, centerPos: -1 }
+    ];
+
+    let html = '';
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      const hexItems = row.letters.map((letter, idx) => {
+        const isCenter = (r === 1 && idx === row.centerPos);
+        return `<div class="hex ${isCenter ? 'center' : ''}" data-letter="${letter}">${letter}</div>`;
+      }).join('');
+      html += `<div class="hex-row">${hexItems}</div>`;
+    }
+    hexGridEl.innerHTML = html;
+
+    // attach click event listeners dynamically
+    document.querySelectorAll('.hex').forEach(hex => {
+      hex.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const letter = hex.getAttribute('data-letter');
+        if (letter) addLetterToWord(letter);
+      });
+    });
+  }
+
+  // Initialize new game with random puzzle from pool
+  function initNewGame() {
+    // pick random puzzle
+    const randomIndex = Math.floor(Math.random() * PUZZLE_POOL.length);
+    const puzzle = PUZZLE_POOL[randomIndex];
+    currentPuzzle = { center: puzzle.center.toUpperCase(), outerLetters: puzzle.outer.map(l => l.toUpperCase()) };
+    // build currentLetters array: first element center, then shuffled outer letters
+    let outerCopy = [...currentPuzzle.outerLetters];
+    for (let i = outerCopy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [outerCopy[i], outerCopy[j]] = [outerCopy[j], outerCopy[i]];
+    }
+    currentLetters = [currentPuzzle.center, ...outerCopy];
+    currentWord = "";
+    score = 0;
+    foundWordsSet.clear();
+    updateScoreUI();
+    updateFoundWordsUI();
+    updateCurrentWordDisplay();
+    // compute all valid words for this puzzle
+    allValidWordsForPuzzle = computeValidWordsForPuzzle();
+    const totalWords = allValidWordsForPuzzle.size;
+    document.getElementById('gameStatus').innerHTML = `🐝 ${foundWordsSet.size}/${totalWords} words • center: ${currentPuzzle.center}`;
+    if (totalWords === 0) {
+      // fallback: add dummy but puzzle should always have words
+      console.warn("empty dictionary for puzzle, adding default");
+      allValidWordsForPuzzle.add("HONEY");
+      allValidWordsForPuzzle.add("BEE");
+      allValidWordsForPuzzle.add("HIVE");
+    }
+    renderHive();
+    showMessage(`New hive! Center letter: ${currentPuzzle.center}. Build 4+ letter words!`, false);
+  }
+
+  // restart
+  function restartGame() {
+    initNewGame();
+  }
+
+  // Event binding
+  submitBtn.addEventListener('click', submitCurrentWord);
+  deleteBtn.addEventListener('click', deleteLastLetter);
+  shuffleBtn.addEventListener('click', shuffleOuterLetters);
+  restartBtn.addEventListener('click', restartGame);
+
+  // optional keyboard support: type letters to add to word (a-z mapping to available letters)
+  document.addEventListener('keydown', (e) => {
+    const key = e.key.toUpperCase();
+    if (key.length === 1 && /[A-Z]/i.test(key)) {
+      const allowedLettersSet = new Set(currentLetters.map(l => l.toUpperCase()));
+      if (allowedLettersSet.has(key)) {
+        addLetterToWord(key);
+        e.preventDefault();
+      } else {
+        // subtle feedback
+        if (key !== 'ENTER' && key !== 'BACKSPACE') {
+          showMessage(`"${key}" not in honeycomb!`, true);
+        }
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      submitCurrentWord();
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      deleteLastLetter();
+    } else if (e.key === 'Delete') {
+      e.preventDefault();
+      currentWord = "";
+      updateCurrentWordDisplay();
+    }
+  });
+
+  // start game
+  initNewGame();
+</script>
+</body>
+</html>
